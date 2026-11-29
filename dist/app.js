@@ -16,7 +16,6 @@ function wave(element, count, heights) {
     return bar;
   }));
 }
-wave($('sample-wave'), 53);
 function toast(message) {
   $('toast').textContent = message; $('toast').hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4200);
@@ -24,8 +23,8 @@ function toast(message) {
 function showError(message) { $('upload-error').textContent = message; $('upload-error').hidden = !message; }
 function info(title, html) { $('info-title').textContent = title; $('info-body').innerHTML = html; $('info-dialog').showModal(); }
 $('info-close').onclick = () => $('info-dialog').close();
-$('how-button').onclick = () => info('From sound to something useful.', '<div class="info-content"><p><strong>Upload your audio.</strong> Choose a supported audio file up to 100 MB and 60 minutes. Select the language spoken in the recording.</p><p><strong>Let your device do the listening.</strong> A speech model downloads on the first run. Keep the tab open during transcription. The model runs in a background worker; your audio is never uploaded.</p><p><strong>Review, edit, and export.</strong> Click a timestamp to listen, edit any segment, then download TXT, SRT, or VTT. Transcripts are saved in this browser on this device.</p><p>Start with a short recording. Long files can take time and use significant memory. Model files are fetched from Hugging Face and the runtime from jsDelivr. Transcription requires a modern browser with WebAssembly.</p></div>');
-$('guide-button').onclick = () => info('A format for every next step.', '<div class="info-content"><p><strong>TXT — Your everyday transcript.</strong><br>Plain text that opens almost anywhere. Include a timestamp at the start of every segment, or switch timestamps off.</p><p><strong>SRT — Subtitles for video.</strong><br>Numbered subtitle cues with start and end times to the millisecond. Import into video editors and subtitle players.</p><p><strong>VTT — Captions for the web.</strong><br>WebVTT captions for HTML video and compatible publishing platforms. Timing is always included.</p><p>Timestamps are estimated by the speech model. Review timing and wording before publishing.</p></div>');
+$('how-button').onclick = () => info('How it works', '<div class="info-content"><p><strong>Upload audio.</strong> Choose an audio file up to 100 MB and 60 minutes. Select the language spoken in the recording.</p><p><strong>Transcribe locally.</strong> A speech model downloads on the first run. Keep the tab open during transcription. Audio is processed on your device and is not uploaded.</p><p><strong>Edit and export.</strong> Click a timestamp to play a segment, edit the text, then download TXT, SRT, or VTT. Transcripts are saved in this browser.</p><p>Long recordings require more time and memory. Use a recent version of Chrome, Edge, Firefox, or Safari.</p></div>');
+$('guide-button').onclick = () => info('Export formats', '<div class="info-content"><p><strong>TXT — Plain text.</strong><br>Optionally include a start timestamp for each segment.</p><p><strong>SRT — SubRip subtitles.</strong><br>Numbered subtitle cues with start and end times. Supported by video editors and subtitle players.</p><p><strong>VTT — WebVTT subtitles.</strong><br>Timed captions for websites and compatible video platforms.</p><p>Timestamps are estimated by the speech model. Review timing and text before publishing.</p></div>');
 function syncButtons() {
   $('transcribe-button').disabled = !audioData || busy || preparing;
   $('choose-button').disabled = busy || preparing;
@@ -82,7 +81,7 @@ async function prepareFile(picked, attach = false) {
     $('selected-meta').textContent = clock(decoded.duration) + ' · ' + (picked.size / (1024 * 1024)).toFixed(1) + ' MB · Ready to transcribe';
     const n = 65, block = Math.max(1, Math.floor(audioData.length / n));
     wave($('selected-wave'), n, Array.from({length:n}, (_, i) => { let sum = 0, count = 0; for (let j = i * block; j < Math.min((i + 1) * block, audioData.length); j += 32) { sum += audioData[j] ** 2; count++; } return Math.min(43, Math.max(4, Math.sqrt(sum / Math.max(1, count)) * 160)); }));
-    if (attach && current) { mountAudio(); toast('Audio attached. Timestamps are ready to play.'); }
+    if (attach && current) { mountAudio(); toast('Audio attached.'); }
   } catch (error) {
     const message = /decode|EncodingError|Unable to decode/i.test(error.message) ? 'Your browser could not read this recording. Try converting it to MP3 or WAV.' : error.message;
     showError(message); toast(message);
@@ -93,7 +92,7 @@ async function prepareFile(picked, attach = false) {
 }
 $('sample-button').onclick = async () => {
   try {
-    $('sample-button').disabled = true; toast('Loading a short JFK speech sample…');
+    $('sample-button').disabled = true; toast('Loading sample audio…');
     const response = await fetch('./sample.wav');
     if (!response.ok) throw new Error('The sample could not load. Please choose your own audio file.');
     await prepareFile(new File([await response.blob()], 'JFK-inaugural-address.wav', { type: 'audio/wav' }));
@@ -102,12 +101,12 @@ $('sample-button').onclick = async () => {
   finally { syncButtons(); }
 };
 function stopWorker() { if (worker) worker.terminate(); worker = null; }
-$('cancel-button').onclick = () => { stopWorker(); setBusy(false); toast('Transcription cancelled. Your audio is ready to try again.'); };
+$('cancel-button').onclick = () => { stopWorker(); setBusy(false); toast('Transcription cancelled.'); };
 $('transcribe-button').onclick = startTranscription;
 function startTranscription() {
   if (!audioData || busy || preparing) return;
   setBusy(true); showError('');
-  $('progress-title').textContent = 'Getting the speech model ready';
+  $('progress-title').textContent = 'Loading speech model';
   $('progress-detail').textContent = 'The first run downloads model files. Future runs reuse them.';
   $('progress-note').textContent = 'Keep this tab open. Your audio stays on your device.';
   $('progress-bar').removeAttribute('value');
@@ -124,7 +123,7 @@ function startTranscription() {
         $('progress-detail').textContent = (loaded / 1048576).toFixed(1) + ' MB received · ' + data.file.split('/').pop();
         $('progress-bar').value = total ? loaded / total * 100 : 0;
       } else if (data.type === 'transcribing') {
-        $('progress-title').textContent = 'Finding the words in your audio';
+        $('progress-title').textContent = 'Transcribing audio';
         $('progress-detail').textContent = 'Transcribing ' + clock(file.audioDuration) + ' of audio. This may take a few minutes.';
         $('progress-note').textContent = 'Longer recordings take more time. You can cancel at any point.';
         $('progress-bar').removeAttribute('value');
@@ -132,7 +131,7 @@ function startTranscription() {
         const segments = normalizeChunks(data.result, file.audioDuration);
         if (!segments.length) { showError('No speech was detected. Try a clearer recording or select another language.'); setBusy(false); return; }
         current = { id: crypto.randomUUID(), name: file.name, duration: file.audioDuration, language: $('language').value, date: new Date().toISOString(), segments };
-        setBusy(false); saveCurrent(); openEditor(); toast('Your transcript is ready. Make it yours.');
+        setBusy(false); saveCurrent(); openEditor(); toast('Transcription complete.');
       } else if (data.type === 'error') {
         stopWorker(); setBusy(false);
         showError('Transcription could not finish. Check your connection for the first model download, then try again with a shorter file. Details: ' + data.message);
@@ -173,7 +172,7 @@ function renderSegments() {
     const time = document.createElement('button'); time.className = 'segment-time'; time.textContent = clock(segment.start);
     time.setAttribute('aria-label', 'Play from ' + clock(segment.start));
     time.onclick = () => {
-      if (!audioUrl) { toast('Attach the original audio to listen to this moment.'); return; }
+      if (!audioUrl) { toast('Attach the original audio to play this segment.'); return; }
       $('audio-player').currentTime = segment.start;
       $('audio-player').play().catch(() => toast('Use the audio player to start playback.'));
     };
@@ -219,7 +218,7 @@ $('nav-history').onclick = () => {
   if (busy || preparing) { toast('Finish or cancel the current transcription first.'); return; }
   $('info-title').textContent = 'My transcripts'; $('info-body').replaceChildren();
   const list = document.createElement('div'); list.className = 'history-list';
-  if (!history.length) { const empty = document.createElement('p'); empty.className = 'history-empty'; empty.textContent = 'Your next good idea starts with a recording. Completed transcripts will appear here, saved only in this browser.'; list.append(empty); }
+  if (!history.length) { const empty = document.createElement('p'); empty.className = 'history-empty'; empty.textContent = 'No saved transcripts.'; list.append(empty); }
   history.forEach(item => {
     const button = document.createElement('button'); button.className = 'history-item';
     const name = document.createElement('strong'); name.textContent = item.name;
@@ -240,7 +239,7 @@ $('export-button').onclick = () => { saveCurrent(); $('export-dialog').showModal
 document.querySelectorAll('[name=format]').forEach(radio => radio.onchange = () => {
   const text = document.querySelector('[name=format]:checked').value === 'txt';
   $('export-timestamps').disabled = !text;
-  $('export-format-note').textContent = text ? 'Timestamps help you find your way back to the audio.' : 'Subtitle formats always include start and end timestamps.';
+  $('export-format-note').textContent = text ? 'TXT can include a start timestamp for each segment.' : 'Subtitle formats always include start and end timestamps.';
 });
 $('download-button').onclick = () => {
   saveCurrent();
