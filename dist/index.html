@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7356e8">
+<title>AudioScribe — Audio to text, with every moment intact</title>
+<meta name="description" content="Turn audio into an editable transcript. Transcribe on your device and export timestamped TXT, SRT, and VTT files.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3v.1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+</svg>
+<div class="app-shell">
+<aside class="sidebar">
+<a href="./" class="brand" aria-label="AudioScribe home"><span class="brand-mark"><svg><use href="#i-wave"/></svg></span><span>audio<span class="brand-light">scribe</span><span class="brand-dot">.</span></span></a>
+<div class="workspace-label">YOUR WORKSPACE</div>
+<nav aria-label="Workspace">
+<button class="nav-item active" id="nav-new"><svg><use href="#i-wave"/></svg>Transcribe</button>
+<button class="nav-item" id="nav-history"><svg><use href="#i-file"/></svg>My transcripts<span class="count" id="history-count">0</span></button>
+</nav>
+<div class="sidebar-bottom">
+<div class="privacy-card"><span class="privacy-icon"><svg><use href="#i-shield"/></svg></span><strong>Your audio. Your device.</strong><p>Transcription happens in your browser. Your files stay with you.</p></div>
+<button class="nav-item" id="how-button"><svg><use href="#i-help"/></svg>How it works</button>
+<div class="sidebar-foot">A little clarity goes a long way.</div>
+</div>
+</aside>
+<div class="main-shell">
+<header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">Transcribe</strong></div><span class="private-label"><svg><use href="#i-shield"/></svg>Private by design</span></header>
+<main>
+<section id="upload-view">
+<div class="page-heading"><div class="eyebrow">LESS REPLAYING. MORE CREATING.</div><h1>Your audio, <span>in words.</span></h1><p>Turn conversations, bright ideas, and everything in between into text.</p></div>
+<div class="steps" aria-label="Transcription steps"><span class="step current" id="step-upload"><b>1</b>Upload audio</span><span class="step-line"></span><span class="step" id="step-transcribe"><b>2</b>Let it transcribe</span><span class="step-line"></span><span class="step" id="step-export"><b>3</b>Make it yours</span></div>
+<div class="work-grid">
+<section class="upload-card" aria-label="Audio upload">
+<div class="card-heading"><h2>New transcription</h2><span class="subtle-tag">No account needed</span></div>
+<div class="dropzone" id="dropzone">
+<input id="file-input" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.flac,.aac,.ogg,.opus,.mp4,.webm" hidden>
+<div id="drop-empty"><div class="upload-icon"><svg><use href="#i-upload"/></svg></div><h3>A good place to drop your thoughts.</h3><p>Drag and drop your audio file here</p><div class="or-separator"><span></span>or<span></span></div><button class="primary" id="choose-button"><svg><use href="#i-plus"/></svg>Choose audio file</button><div class="file-formats">MP3, WAV, M4A, FLAC, AAC, OGG, MP4 &amp; WebM</div><div class="file-limit">Up to 100 MB · Up to 60 minutes</div></div>
+<div id="drop-selected" hidden><div class="selected-icon"><svg><use href="#i-wave"/></svg></div><h3 id="selected-name"></h3><p id="selected-meta"></p><div class="waveform" id="selected-wave" aria-hidden="true"></div><button class="text-button" id="replace-button">Choose a different file</button></div>
+<div id="processing" hidden><div class="processing-orbit"><svg><use href="#i-wave"/></svg></div><h3 id="progress-title">Preparing your audio</h3><p id="progress-detail">Getting everything ready…</p><progress id="progress-bar" max="100"></progress><div class="progress-note" id="progress-note">Keep this tab open while we work.</div><button class="text-button" id="cancel-button">Cancel transcription</button></div>
+</div>
+<div class="settings-row"><div class="language-field"><label for="language">Audio language</label><div class="select-wrap"><select id="language"><option value="english">English</option><option value="auto">Detect automatically</option><option value="spanish">Spanish</option><option value="french">French</option><option value="german">German</option><option value="arabic">Arabic</option><option value="hindi">Hindi</option><option value="portuguese">Portuguese</option><option value="japanese">Japanese</option><option value="chinese">Chinese</option><option value="korean">Korean</option><option value="italian">Italian</option><option value="russian">Russian</option><option value="turkish">Turkish</option></select><svg><use href="#i-chevron"/></svg></div></div><div class="timestamp-setting"><svg><use href="#i-clock"/></svg><div><strong>Timestamps</strong><span>Included in every transcript</span></div><span class="included-check"><svg><use href="#i-check"/></svg></span></div></div>
+<div class="upload-actions"><span><svg><use href="#i-shield"/></svg>Processed on your device</span><button class="primary transcribe-button" id="transcribe-button" disabled><svg><use href="#i-wave"/></svg>Transcribe audio</button></div>
+<p id="upload-error" class="error" role="alert" hidden></p>
+</section>
+<aside class="right-column">
+<section class="sample-card"><div class="sample-tag"><span></span>A LITTLE INSPIRATION</div><h2>Hear it.<br>Read it.<br><span>Keep the good bits.</span></h2><div class="sample-wave" id="sample-wave" aria-hidden="true"></div><div class="sample-caption"><span>“Ask not what your country…”</span><small>John F. Kennedy · 11 sec</small></div><button id="sample-button" class="sample-button"><span class="play-circle"><svg><use href="#i-play"/></svg></span>Try a sample<span class="sample-duration">0:11</span></button></section>
+<section class="export-card"><div class="mini-icon"><svg><use href="#i-download"/></svg></div><h3>Ready for your next step.</h3><p>Readable notes or perfectly timed subtitles. Export the way you work.</p><div class="format-chips"><span>TXT</span><span>SRT</span><span>VTT</span></div><button class="text-button" id="guide-button">Explore export formats</button></section>
+</aside>
+</div>
+<div class="benefit-strip"><span><svg><use href="#i-check"/></svg>Editable transcripts</span><span><svg><use href="#i-clock"/></svg>Precise segment timestamps</span><span><svg><use href="#i-shield"/></svg>No audio uploads</span></div>
+<div class="first-run-note"><svg><use href="#i-info"/></svg><p>The first run downloads a speech model (about 40 MB for English). Later runs reuse it. Speed and accuracy depend on your device and recording.</p></div>
+</section>
+<section id="editor-view" hidden>
+<div class="editor-heading"><div><div class="eyebrow">EVERY WORD, IN ITS PLACE.</div><h1 id="editor-title">Your transcript</h1><p id="editor-meta"></p></div><div class="editor-top-actions"><button class="secondary" id="new-button"><svg><use href="#i-plus"/></svg>New transcription</button><button class="primary" id="export-button"><svg><use href="#i-download"/></svg>Export transcript</button></div></div>
+<div class="audio-card"><div class="audio-icon"><svg><use href="#i-wave"/></svg></div><div class="audio-player-wrap"><strong id="audio-name"></strong><audio id="audio-player" controls preload="metadata"></audio><span id="audio-missing" hidden>Audio stays on your device and is not saved. Reattach it to listen.</span></div><button class="secondary" id="reattach-button" hidden>Attach audio</button></div>
+<div class="transcript-card"><div class="transcript-toolbar"><div class="tab-label">Transcript <span id="segment-count"></span></div><div class="editor-tools"><label class="search-box"><svg><use href="#i-search"/></svg><input id="transcript-search" type="search" placeholder="Find in transcript" aria-label="Find in transcript"></label><button class="icon-button" id="copy-button" aria-label="Copy transcript"><svg><use href="#i-copy"/></svg></button><label class="timestamp-toggle"><input type="checkbox" id="show-timestamps" checked> Timestamps</label></div></div><div class="editing-hint"><svg><use href="#i-info"/></svg>Click text to edit. Select a timestamp to jump to that moment.<span id="save-state">Saved on this device</span></div><div id="segments" class="segments"></div><p id="no-results" hidden>No matching segments. Try another word.</p><div class="transcript-bottom"><span id="word-count"></span><span>AI can make mistakes. Review before sharing.</span></div></div>
+</section>
+</main>
+<footer class="main-footer"><span>Less listening back. More moving forward.</span><span>Made for the moments that matter.</span></footer>
+</div></div>
+<dialog id="export-dialog"><form method="dialog" class="modal-shell"><div class="modal-header"><div><div class="eyebrow">TAKE YOUR WORDS WITH YOU</div><h2>Export transcript</h2></div><button class="icon-button" aria-label="Close export"><svg><use href="#i-close"/></svg></button></div><p class="modal-description">Choose a format. Your edits come with you.</p><div class="export-options"><label class="export-option"><input type="radio" name="format" value="txt" checked><span class="file-badge">TXT</span><span><strong>Plain text</strong><small>Easy to read, share, and save</small></span><span class="radio-mark"></span></label><label class="export-option"><input type="radio" name="format" value="srt"><span class="file-badge">SRT</span><span><strong>SubRip subtitles</strong><small>For video editors and subtitle players</small></span><span class="radio-mark"></span></label><label class="export-option"><input type="radio" name="format" value="vtt"><span class="file-badge">VTT</span><span><strong>WebVTT subtitles</strong><small>For websites and online video</small></span><span class="radio-mark"></span></label></div><label class="export-timestamps"><input type="checkbox" id="export-timestamps" checked><span>Include timestamps in text export</span></label><p class="export-footnote" id="export-format-note">Timestamps help you find your way back to the audio.</p><button type="button" class="primary download-button" id="download-button"><svg><use href="#i-download"/></svg>Download transcript</button></form></dialog>
+<dialog id="info-dialog"><div class="modal-shell"><div class="modal-header"><h2 id="info-title"></h2><button class="icon-button" id="info-close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="info-body"></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="./app.js"></script>
+</body></html>
