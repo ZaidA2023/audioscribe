@@ -29,7 +29,6 @@ function syncButtons() {
   $('transcribe-button').disabled = !audioData || busy || preparing;
   $('choose-button').disabled = busy || preparing;
   $('replace-button').disabled = busy || preparing;
-  $('sample-button').disabled = busy || preparing;
   $('language').disabled = busy || preparing;
 }
 function setBusy(value) {
@@ -90,16 +89,6 @@ async function prepareFile(picked, attach = false) {
     setBusy(false);
   }
 }
-$('sample-button').onclick = async () => {
-  try {
-    $('sample-button').disabled = true; toast('Loading sample audio…');
-    const response = await fetch('./sample.wav');
-    if (!response.ok) throw new Error('The sample could not load. Please choose your own audio file.');
-    await prepareFile(new File([await response.blob()], 'JFK-inaugural-address.wav', { type: 'audio/wav' }));
-    if (audioData && file?.name === 'JFK-inaugural-address.wav') { $('language').value = 'english'; startTranscription(); }
-  } catch (error) { showError(error.message); toast(error.message); }
-  finally { syncButtons(); }
-};
 function stopWorker() { if (worker) worker.terminate(); worker = null; }
 $('cancel-button').onclick = () => { stopWorker(); setBusy(false); toast('Transcription cancelled.'); };
 $('transcribe-button').onclick = startTranscription;

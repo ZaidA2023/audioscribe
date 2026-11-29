@@ -20,6 +20,4 @@ The browser must support WebAssembly, module workers, AudioContext and OfflineAu
 
 The latest eight transcripts, including edits, are saved in localStorage in this browser. The original audio remains in memory and must be reattached after reopening a saved transcript. Export important transcripts because browser data can be cleared.
 
-The included 11-second sample comes from https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav and contains an excerpt of John F. Kennedy's 1961 inaugural address (U.S. federal government speech).
-
 The reference file URL redirected to the public homepage, so the editor is an original implementation of the requested upload/transcribe/timestamped-export workflow.
